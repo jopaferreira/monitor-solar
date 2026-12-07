@@ -1,0 +1,32 @@
+name: Coletor Solar
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"  # Corre automaticamente a cada 5 minutos
+  workflow_dispatch:       # Permite testar manualmente no GitHub
+
+jobs:
+  recolher-dados:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descarregar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install -r collector/requirements.txt
+
+      - name: Executar coletor
+        env:
+          SHELLY_SERVER: ${{ secrets.SHELLY_SERVER }}
+          SHELLY_AUTH_KEY: ${{ secrets.SHELLY_AUTH_KEY }}
+          SHELLY_DEVICE_ID: ${{ secrets.SHELLY_DEVICE_ID }}
+          FOX_API_KEY: ${{ secrets.FOX_API_KEY }}
+          FOX_SN: ${{ secrets.FOX_SN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python collector/collector.py

@@ -1,5 +1,5 @@
-const SUPABASE_URL = "https://seu-projeto.supabase.co";
-const SUPABASE_KEY = "coloque_aqui_a_sua_anon_public_key";
+const SUPABASE_URL = "https://rjrrmlqockhbfggnxzju.supabase.co";
+const SUPABASE_KEY = "sb_publishable_CVN_7haq9RKa3eOqhQ5UyQ_SpzqwPD-";
 
 let chartInstance = null;
 
