@@ -1,0 +1,4 @@
+# Ignorar ficheiros com chaves privadas e ambiente virtual Python
+.env
+__pycache__/
+venv/

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitor Solar &amp; Consumo</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Monitorização Energética</h1>
+      <span id="ultima-atualizacao">A carregar...</span>
+    </header>
+
+    <div class="cards-grid">
+      <div class="card solar">
+        <h3>Produção Solar</h3>
+        <p class="valor" id="val-solar">-- W</p>
+      </div>
+      <div class="card casa">
+        <h3>Consumo da Casa</h3>
+        <p class="valor" id="val-casa">-- W</p>
+      </div>
+      <div class="card rede" id="card-rede">
+        <h3 id="titulo-rede">Rede Elétrica</h3>
+        <p class="valor" id="val-rede">-- W</p>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <canvas id="energiaChart"></canvas>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
