@@ -31,6 +31,8 @@ async function carregarDados() {
     const historico = dados.reverse();
     atualizarGrafico(historico);
     atualizarGraficoNetMetering(historico);
+
+    carregarCustosPeriodo();
   } catch (err) {
     console.error("Erro ao carregar dados:", err);
     document.getElementById("ultima-atualizacao").textContent = "Erro ao ligar à base de dados";
@@ -155,17 +157,6 @@ function atualizarGraficoNetMetering(historico) {
     return Math.round(soma / valores.length);
   });
 
-  // Calcular custo real em euros no período visível (apenas blocos com consumo líquido > 0)
-  let custoTotalEuros = 0;
-  saldos.forEach(w => {
-    if (w > 0) {
-      custoTotalEuros += (w / 1000) * 0.25 * PRECO_KWH;
-    }
-  });
-
-  document.getElementById("val-custo-total").textContent = `${custoTotalEuros.toFixed(3).replace(".", ",")} €`;
-  document.getElementById("val-custo-info").textContent = `Últimos ${labels.length} blocos (15 min)`;
-
   const cores = saldos.map(v => (v > 0 ? "rgba(239, 68, 68, 0.8)" : "rgba(34, 197, 94, 0.8)"));
   const ctx = document.getElementById("netMeteringChart").getContext("2d");
 
@@ -220,6 +211,64 @@ function atualizarGraficoNetMetering(historico) {
       }
     }
   });
+}
+
+async function carregarCustosPeriodo() {
+  const agora = new Date();
+  const inicioMes = new Date(agora.getFullYear(), agora.getMonth(), 1);
+  const seteDiasAtras = new Date(agora.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const dataInicio = seteDiasAtras < inicioMes ? seteDiasAtras : inicioMes;
+
+  const url = `${SUPABASE_URL}/rest/v1/leituras_energia?select=created_at,rede_w&created_at=gte.${dataInicio.toISOString()}&order=created_at.asc&limit=10000`;
+
+  try {
+    const res = await fetch(url, {
+      cache: "no-store",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${SUPABASE_KEY}`
+      }
+    });
+
+    if (!res.ok) return;
+    const registos = await res.json();
+
+    const inicioHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+
+    const regHoje = registos.filter(r => new Date(r.created_at) >= inicioHoje);
+    const regSemana = registos.filter(r => new Date(r.created_at) >= seteDiasAtras);
+    const regMes = registos.filter(r => new Date(r.created_at) >= inicioMes);
+
+    document.getElementById("val-custo-dia").textContent = `${calcularCustoNetMetering(regHoje).toFixed(2).replace(".", ",")} €`;
+    document.getElementById("val-custo-semana").textContent = `${calcularCustoNetMetering(regSemana).toFixed(2).replace(".", ",")} €`;
+    document.getElementById("val-custo-mes").textContent = `${calcularCustoNetMetering(regMes).toFixed(2).replace(".", ",")} €`;
+  } catch (err) {
+    console.error("Erro ao calcular custos por período:", err);
+  }
+}
+
+function calcularCustoNetMetering(registos) {
+  const blocos = {};
+
+  registos.forEach(d => {
+    const data = new Date(d.created_at);
+    const minutosBloco = Math.floor(data.getMinutes() / 15) * 15;
+    data.setMinutes(minutosBloco, 0, 0);
+
+    const chave = data.getTime();
+    if (!blocos[chave]) blocos[chave] = [];
+    blocos[chave].push(d.rede_w);
+  });
+
+  let custoTotal = 0;
+  Object.values(blocos).forEach(valores => {
+    const mediaW = valores.reduce((acc, v) => acc + v, 0) / valores.length;
+    if (mediaW > 0) {
+      custoTotal += (mediaW / 1000) * 0.25 * PRECO_KWH;
+    }
+  });
+
+  return custoTotal;
 }
 
 carregarDados();
