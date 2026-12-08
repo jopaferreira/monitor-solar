@@ -219,7 +219,7 @@ async function carregarCustosPeriodo() {
   const seteDiasAtras = new Date(agora.getTime() - 7 * 24 * 60 * 60 * 1000);
   const dataInicio = seteDiasAtras < inicioMes ? seteDiasAtras : inicioMes;
 
-  const url = `${SUPABASE_URL}/rest/v1/leituras_energia?select=created_at,rede_w&created_at=gte.${dataInicio.toISOString()}&order=created_at.asc&limit=10000`;
+  const url = `${SUPABASE_URL}/rest/v1/leituras_energia?select=created_at,producao_w,consumo_casa_w,rede_w&created_at=gte.${dataInicio.toISOString()}&order=created_at.asc&limit=10000`;
 
   try {
     const res = await fetch(url, {
@@ -239,15 +239,32 @@ async function carregarCustosPeriodo() {
     const regSemana = registos.filter(r => new Date(r.created_at) >= seteDiasAtras);
     const regMes = registos.filter(r => new Date(r.created_at) >= inicioMes);
 
-    document.getElementById("val-custo-dia").textContent = `${calcularCustoNetMetering(regHoje).toFixed(2).replace(".", ",")} €`;
-    document.getElementById("val-custo-semana").textContent = `${calcularCustoNetMetering(regSemana).toFixed(2).replace(".", ",")} €`;
-    document.getElementById("val-custo-mes").textContent = `${calcularCustoNetMetering(regMes).toFixed(2).replace(".", ",")} €`;
+    atualizarMetricasPeriodo(regHoje, "dia");
+    atualizarMetricasPeriodo(regSemana, "semana");
+    atualizarMetricasPeriodo(regMes, "mes");
   } catch (err) {
-    console.error("Erro ao calcular custos por período:", err);
+    console.error("Erro ao calcular custos e acumulados:", err);
   }
 }
 
-function calcularCustoNetMetering(registos) {
+function atualizarMetricasPeriodo(registos, sufixo) {
+  const m = calcularMetricasNetMetering(registos);
+
+  document.getElementById(`val-prod-${sufixo}`).textContent = `${m.producaoKwh.toFixed(2).replace(".", ",")} kWh`;
+  document.getElementById(`val-casa-${sufixo}`).textContent = `${m.casaKwh.toFixed(2).replace(".", ",")} kWh`;
+
+  const elSaldo = document.getElementById(`val-rede-${sufixo}`);
+  const cardSaldo = document.getElementById(`card-saldo-${sufixo}`);
+  cardSaldo.classList.remove("consumir", "injetar");
+
+  const sinal = m.saldoRedeKwh > 0 ? "+" : "";
+  elSaldo.textContent = `${sinal}${m.saldoRedeKwh.toFixed(2).replace(".", ",")} kWh`;
+  cardSaldo.classList.add(m.saldoRedeKwh >= 0 ? "consumir" : "injetar");
+
+  document.getElementById(`val-custo-${sufixo}`).textContent = `${m.custoEuros.toFixed(2).replace(".", ",")} €`;
+}
+
+function calcularMetricasNetMetering(registos) {
   const blocos = {};
 
   registos.forEach(d => {
@@ -256,19 +273,34 @@ function calcularCustoNetMetering(registos) {
     data.setMinutes(minutosBloco, 0, 0);
 
     const chave = data.getTime();
-    if (!blocos[chave]) blocos[chave] = [];
-    blocos[chave].push(d.rede_w);
+    if (!blocos[chave]) {
+      blocos[chave] = { prod: [], casa: [], rede: [] };
+    }
+    blocos[chave].prod.push(d.producao_w || 0);
+    blocos[chave].casa.push(d.consumo_casa_w || 0);
+    blocos[chave].rede.push(d.rede_w || 0);
   });
 
-  let custoTotal = 0;
-  Object.values(blocos).forEach(valores => {
-    const mediaW = valores.reduce((acc, v) => acc + v, 0) / valores.length;
-    if (mediaW > 0) {
-      custoTotal += (mediaW / 1000) * 0.25 * PRECO_KWH;
+  let producaoKwh = 0;
+  let casaKwh = 0;
+  let saldoRedeKwh = 0;
+  let custoEuros = 0;
+
+  Object.values(blocos).forEach(b => {
+    const mediaProd = b.prod.reduce((acc, v) => acc + v, 0) / b.prod.length;
+    const mediaCasa = b.casa.reduce((acc, v) => acc + v, 0) / b.casa.length;
+    const mediaRede = b.rede.reduce((acc, v) => acc + v, 0) / b.rede.length;
+
+    producaoKwh += (mediaProd / 1000) * 0.25;
+    casaKwh += (mediaCasa / 1000) * 0.25;
+    saldoRedeKwh += (mediaRede / 1000) * 0.25;
+
+    if (mediaRede > 0) {
+      custoEuros += (mediaRede / 1000) * 0.25 * PRECO_KWH;
     }
   });
 
-  return custoTotal;
+  return { producaoKwh, casaKwh, saldoRedeKwh, custoEuros };
 }
 
 carregarDados();

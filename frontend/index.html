@@ -26,14 +26,14 @@
       <div class="cards-grid">
         <div class="card solar">
           <div class="card-header">
-            <h3>Produção Solar</h3>
+            <h3>Produção Solar - Agora</h3>
           </div>
           <p class="valor" id="val-solar">-- W</p>
         </div>
 
         <div class="card casa">
           <div class="card-header">
-            <h3>Consumo da Casa</h3>
+            <h3>Consumo da Casa - Agora</h3>
           </div>
           <p class="valor" id="val-casa">-- W</p>
         </div>
@@ -46,8 +46,79 @@
           <span class="subvalor" id="val-rede-euro"></span>
         </div>
       </div>
+      <!-- Linha 2: Acumulados Hoje -->
+      <div class="cards-grid">
+        <div class="card solar">
+          <div class="card-header">
+            <h3>Produção Hoje</h3>
+          </div>
+          <p class="valor" id="val-prod-dia">-- kWh</p>
+        </div>
+        <div class="card casa">
+          <div class="card-header">
+            <h3>Casa Hoje</h3>
+          </div>
+          <p class="valor" id="val-casa-dia">-- kWh</p>
+        </div>
+        <div class="card rede" id="card-saldo-dia">
+          <div class="card-header">
+            <h3>Saldo Rede Hoje</h3>
+          </div>
+          <p class="valor" id="val-rede-dia">-- kWh</p>
+        </div>
+      </div>
 
-      <!-- Linha 2: Consumos em Euros -->
+      <!-- Linha 3: Acumulados Semana -->
+      <div class="cards-grid">
+        <div class="card solar">
+          <div class="card-header">
+            <h3>Produção Semana</h3>
+          </div>
+          <p class="valor" id="val-prod-semana">-- kWh</p>
+          <span class="subvalor">Últimos 7 dias</span>
+        </div>
+        <div class="card casa">
+          <div class="card-header">
+            <h3>Casa Semana</h3>
+          </div>
+          <p class="valor" id="val-casa-semana">-- kWh</p>
+          <span class="subvalor">Últimos 7 dias</span>
+        </div>
+        <div class="card rede" id="card-saldo-semana">
+          <div class="card-header">
+            <h3>Saldo Rede Semana</h3>
+          </div>
+          <p class="valor" id="val-rede-semana">-- kWh</p>
+          <span class="subvalor">Últimos 7 dias</span>
+        </div>
+      </div>
+
+      <!-- Linha 4: Acumulados Mês -->
+      <div class="cards-grid">
+        <div class="card solar">
+          <div class="card-header">
+            <h3>Produção Mês</h3>
+          </div>
+          <p class="valor" id="val-prod-mes">-- kWh</p>
+          <span class="subvalor">Mês atual</span>
+        </div>
+        <div class="card casa">
+          <div class="card-header">
+            <h3>Casa Mês</h3>
+          </div>
+          <p class="valor" id="val-casa-mes">-- kWh</p>
+          <span class="subvalor">Mês atual</span>
+        </div>
+        <div class="card rede" id="card-saldo-mes">
+          <div class="card-header">
+            <h3>Saldo Rede Mês</h3>
+          </div>
+          <p class="valor" id="val-rede-mes">-- kWh</p>
+          <span class="subvalor">Mês atual</span>
+        </div>
+      </div>
+
+      <!-- Linha 5: Consumos em Euros -->
       <div class="cards-grid custos-grid">
         <div class="card custo">
           <div class="card-header">
