@@ -1,4 +1,5 @@
 import os
+import time
 import requests
 from pathlib import Path
 from dotenv import load_dotenv
@@ -91,6 +92,7 @@ def enviar_supabase(producao, rede, casa):
 
 if __name__ == "__main__":
     p_rede = ler_shelly_em_cloud()
+    time.sleep(2)  # Respeita o limite de 1 pedido/segundo da Shelly Cloud
     p_solar = ler_shelly_pm_cloud()
 
     if p_rede is not None and p_solar is not None:
