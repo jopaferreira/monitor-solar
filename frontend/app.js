@@ -59,7 +59,7 @@ function atualizarCartoes(atual) {
   } else {
     tituloRede.textContent = "A Injetar na Rede";
     valRede.textContent = `${Math.abs(Math.round(atual.rede_w))} W`;
-    valRedeEuro.textContent = "0,000 €/h";
+    valRedeEuro.textContent = "";
     cardRede.classList.add("injetar");
   }
 
