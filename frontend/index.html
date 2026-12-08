@@ -11,54 +11,88 @@
 <body>
   <div class="container">
     <header>
-      <h1>Monitorização Energética</h1>
-      <span id="ultima-atualizacao">A carregar...</span>
+      <div class="header-title">
+        <h1>Monitorização Energética</h1>
+        <p class="subtitle">Autoconsumo &amp; Net Metering (Portugal)</p>
+      </div>
+      <div class="status-badge">
+        <span class="pulse-dot"></span>
+        <span id="ultima-atualizacao">A carregar...</span>
+      </div>
     </header>
 
-    <div class="cards-grid">
-      <div class="card solar">
-        <h3>Produção Solar</h3>
-        <p class="valor" id="val-solar">-- W</p>
-      </div>
-      <div class="card casa">
-        <h3>Consumo da Casa</h3>
-        <p class="valor" id="val-casa">-- W</p>
-      </div>
-      <div class="card rede" id="card-rede">
-        <h3 id="titulo-rede">Rede Elétrica</h3>
-        <p class="valor" id="val-rede">-- W</p>
-        <span class="subvalor" id="val-rede-euro">-- €/h</span>
-      </div>
-      <div class="card custo">
-        <h3>Custo Hoje</h3>
-        <p class="valor" id="val-custo-dia">-- €</p>
-        <span class="subvalor">Net Metering (0,1711 €/kWh)</span>
-      </div>
-      <div class="card custo">
-        <h3>Custo Semanal</h3>
-        <p class="valor" id="val-custo-semana">-- €</p>
-        <span class="subvalor">Últimos 7 dias</span>
-      </div>
-      <div class="card custo">
-        <h3>Custo Mensal</h3>
-        <p class="valor" id="val-custo-mes">-- €</p>
-        <span class="subvalor" id="val-custo-mes-nome">Mês atual</span>
-      </div>
-    </div>
+    <!-- Linha 1: Consumos e Produção Instantâneos -->
+    <section class="metrics-section">
+      <div class="cards-grid">
+        <div class="card solar">
+          <div class="card-header">
+            <h3>Produção Solar</h3>
+          </div>
+          <p class="valor" id="val-solar">-- W</p>
+          <span class="subvalor">Instantâneo</span>
+        </div>
 
-    <div class="chart-container">
-      <h3 class="chart-title">Potência Instantânea (W)</h3>
-      <div class="canvas-wrapper">
-        <canvas id="energiaChart"></canvas>
-      </div>
-    </div>
+        <div class="card casa">
+          <div class="card-header">
+            <h3>Consumo da Casa</h3>
+          </div>
+          <p class="valor" id="val-casa">-- W</p>
+          <span class="subvalor">Instantâneo</span>
+        </div>
 
-    <div class="chart-container">
-      <h3 class="chart-title">Net Metering Portugal (Blocos de 15 min)</h3>
-      <div class="canvas-wrapper">
-        <canvas id="netMeteringChart"></canvas>
+        <div class="card rede" id="card-rede">
+          <div class="card-header">
+            <h3 id="titulo-rede">Rede Elétrica</h3>
+          </div>
+          <p class="valor" id="val-rede">-- W</p>
+          <span class="subvalor" id="val-rede-euro">-- €/h</span>
+        </div>
       </div>
-    </div>
+
+      <!-- Linha 2: Consumos em Euros -->
+      <div class="cards-grid custos-grid">
+        <div class="card custo">
+          <div class="card-header">
+            <h3>Custo Hoje</h3>
+          </div>
+          <p class="valor" id="val-custo-dia">-- €</p>
+          <span class="subvalor">Net Metering (0,1711 €/kWh)</span>
+        </div>
+
+        <div class="card custo">
+          <div class="card-header">
+            <h3>Custo Semanal</h3>
+          </div>
+          <p class="valor" id="val-custo-semana">-- €</p>
+          <span class="subvalor">Últimos 7 dias</span>
+        </div>
+
+        <div class="card custo">
+          <div class="card-header">
+            <h3>Custo Mensal</h3>
+          </div>
+          <p class="valor" id="val-custo-mes">-- €</p>
+          <span class="subvalor" id="val-custo-mes-nome">Mês atual</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gráficos -->
+    <section class="charts-grid">
+      <div class="chart-container">
+        <h3 class="chart-title">Potência Instantânea (W)</h3>
+        <div class="canvas-wrapper">
+          <canvas id="energiaChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <h3 class="chart-title">Net Metering Portugal (Blocos de 15 min)</h3>
+        <div class="canvas-wrapper">
+          <canvas id="netMeteringChart"></canvas>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script src="app.js"></script>

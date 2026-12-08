@@ -1,6 +1,7 @@
 :root {
-  --bg: #0f172a;
-  --card-bg: #1e293b;
+  --bg: #0b1120;
+  --card-bg: rgba(30, 41, 59, 0.75);
+  --card-border: rgba(255, 255, 255, 0.08);
   --text: #f8fafc;
   --muted: #94a3b8;
   --solar: #eab308;
@@ -18,88 +19,144 @@
 }
 
 body {
-  background-color: var(--bg);
+  background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 60%);
+  background-attachment: fixed;
   color: var(--text);
-  padding: 20px;
+  padding: 24px 20px;
+  min-height: 100vh;
 }
 
 .container {
-  max-width: 1100px;
+  max-width: 1140px;
   margin: 0 auto;
 }
 
+/* Cabeçalho */
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
 }
 
-header h1 {
-  font-size: 1.6rem;
+.header-title h1 {
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-#ultima-atualizacao {
+.header-title .subtitle {
+  font-size: 0.85rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  margin-top: 2px;
 }
 
-.cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  backdrop-filter: blur(8px);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--injecao-rede);
+  box-shadow: 0 0 8px var(--injecao-rede);
+}
+
+/* Grelhas de Cartões (PC e Tablet: 3 colunas por linha) */
+.metrics-section {
+  display: flex;
+  flex-direction: column;
   gap: 16px;
   margin-bottom: 24px;
 }
 
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
 .card {
   background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-top: 3px solid transparent;
   padding: 20px;
-  border-radius: 12px;
-  border-left: 4px solid transparent;
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .card h3 {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--muted);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .card .valor {
-  font-size: 2rem;
+  font-size: 2.1rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .card .subvalor {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--muted);
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
-.card.solar { border-color: var(--solar); }
-.card.casa { border-color: var(--casa); }
-.card.rede.consumir { border-color: var(--consumo-rede); }
-.card.rede.injetar { border-color: var(--injecao-rede); }
-.card.custo { border-color: var(--custo); }
+/* Cores por tipo de cartão */
+.card.solar { border-top-color: var(--solar); }
+.card.casa { border-top-color: var(--casa); }
+.card.rede.consumir { border-top-color: var(--consumo-rede); }
+.card.rede.injetar { border-top-color: var(--injecao-rede); }
+.card.custo { border-top-color: var(--custo); }
+
+/* Gráficos */
+.charts-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
 
 .chart-container {
   background: var(--card-bg);
-  padding: 20px;
-  border-radius: 12px;
-  margin-bottom: 24px;
+  border: 1px solid var(--card-border);
+  padding: 22px;
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
 }
 
 .chart-title {
   font-size: 0.95rem;
-  color: var(--muted);
-  margin-bottom: 12px;
-  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 16px;
+  font-weight: 600;
 }
 
 .canvas-wrapper {
@@ -108,40 +165,66 @@ header h1 {
   width: 100%;
 }
 
-/* Ajustes para dispositivos móveis */
-@media (max-width: 600px) {
-  body {
-    padding: 12px;
+/* Tablets (até 900px) */
+@media (max-width: 900px) {
+  .card .valor {
+    font-size: 1.75rem;
   }
 
-  header h1 {
+  .canvas-wrapper {
+    height: 310px;
+  }
+}
+
+/* Telemóveis (até 640px) */
+@media (max-width: 640px) {
+  body {
+    padding: 14px 12px;
+  }
+
+  header {
+    margin-bottom: 20px;
+  }
+
+  .header-title h1 {
     font-size: 1.35rem;
   }
 
+  .status-badge {
+    width: 100%;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+
   .cards-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 10px;
-    margin-bottom: 16px;
+  }
+
+  /* Na linha de custos em telemóvel, mantém 2 colunas + 1 larga ou 3 compactas */
+  .custos-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .custos-grid .card:last-child {
+    grid-column: span 2;
   }
 
   .card {
-    padding: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
   }
 
   .card .valor {
-    font-size: 1.45rem;
-  }
-
-  .card .subvalor {
-    font-size: 0.75rem;
+    font-size: 1.55rem;
   }
 
   .chart-container {
     padding: 14px;
-    margin-bottom: 16px;
+    border-radius: 12px;
   }
 
   .canvas-wrapper {
-    height: 260px;
+    height: 250px;
   }
 }
