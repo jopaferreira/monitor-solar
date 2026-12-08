@@ -7,6 +7,7 @@
   --casa: #3b82f6;
   --consumo-rede: #ef4444;
   --injecao-rede: #22c55e;
+  --custo: #a855f7;
 }
 
 * {
@@ -23,7 +24,7 @@ body {
 }
 
 .container {
-  max-width: 1000px;
+  max-width: 1100px;
   margin: 0 auto;
 }
 
@@ -33,7 +34,11 @@ header {
   align-items: center;
   margin-bottom: 24px;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
+}
+
+header h1 {
+  font-size: 1.6rem;
 }
 
 #ultima-atualizacao {
@@ -53,6 +58,9 @@ header {
   padding: 20px;
   border-radius: 12px;
   border-left: 4px solid transparent;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .card h3 {
@@ -65,27 +73,25 @@ header {
 .card .valor {
   font-size: 2rem;
   font-weight: 700;
+  line-height: 1.2;
+}
+
+.card .subvalor {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 6px;
 }
 
 .card.solar { border-color: var(--solar); }
 .card.casa { border-color: var(--casa); }
 .card.rede.consumir { border-color: var(--consumo-rede); }
 .card.rede.injetar { border-color: var(--injecao-rede); }
+.card.custo { border-color: var(--custo); }
 
 .chart-container {
   background: var(--card-bg);
   padding: 20px;
   border-radius: 12px;
-  height: 400px;
-  position: relative;
-}
-
-.chart-container {
-  background: var(--card-bg);
-  padding: 20px;
-  border-radius: 12px;
-  height: 400px;
-  position: relative;
   margin-bottom: 24px;
 }
 
@@ -94,4 +100,48 @@ header {
   color: var(--muted);
   margin-bottom: 12px;
   font-weight: 500;
+}
+
+.canvas-wrapper {
+  position: relative;
+  height: 360px;
+  width: 100%;
+}
+
+/* Ajustes para dispositivos móveis */
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  header h1 {
+    font-size: 1.35rem;
+  }
+
+  .cards-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .card .valor {
+    font-size: 1.45rem;
+  }
+
+  .card .subvalor {
+    font-size: 0.75rem;
+  }
+
+  .chart-container {
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+
+  .canvas-wrapper {
+    height: 260px;
+  }
 }

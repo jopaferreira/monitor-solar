@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monitor Solar &amp; Consumo</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -26,22 +27,28 @@
       <div class="card rede" id="card-rede">
         <h3 id="titulo-rede">Rede Elétrica</h3>
         <p class="valor" id="val-rede">-- W</p>
+        <span class="subvalor" id="val-rede-euro">-- €/h</span>
+      </div>
+      <div class="card custo">
+        <h3>Custo Rede (Net Metering)</h3>
+        <p class="valor" id="val-custo-total">-- €</p>
+        <span class="subvalor" id="val-custo-info">Tarifa: 0,1711 €/kWh</span>
       </div>
     </div>
 
     <div class="chart-container">
-      <canvas id="energiaChart"></canvas>
+      <h3 class="chart-title">Potência Instantânea (W)</h3>
+      <div class="canvas-wrapper">
+        <canvas id="energiaChart"></canvas>
+      </div>
     </div>
 
     <div class="chart-container">
-      <canvas id="energiaChart"></canvas>
+      <h3 class="chart-title">Net Metering Portugal (Blocos de 15 min)</h3>
+      <div class="canvas-wrapper">
+        <canvas id="netMeteringChart"></canvas>
+      </div>
     </div>
-
-    <div class="chart-container">
-      <h3 class="chart-title">Net Metering Portugal (Saldo por blocos de 15 min)</h3>
-      <canvas id="netMeteringChart"></canvas>
-    </div>
-    
   </div>
 
   <script src="app.js"></script>

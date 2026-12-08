@@ -1,8 +1,8 @@
 const SUPABASE_URL = "https://rjrrmlqockhbfggnxzju.supabase.co";
 const SUPABASE_KEY = "sb_publishable_CVN_7haq9RKa3eOqhQ5UyQ_SpzqwPD-";
+const PRECO_KWH = 0.1711; // €/kWh
 
 let chartInstance = null;
-
 let netMeteringChartInstance = null;
 
 async function carregarDados() {
@@ -10,6 +10,7 @@ async function carregarDados() {
 
   try {
     const res = await fetch(url, {
+      cache: "no-store",
       headers: {
         "apikey": SUPABASE_KEY,
         "Authorization": `Bearer ${SUPABASE_KEY}`
@@ -43,15 +44,20 @@ function atualizarCartoes(atual) {
   const cardRede = document.getElementById("card-rede");
   const tituloRede = document.getElementById("titulo-rede");
   const valRede = document.getElementById("val-rede");
+  const valRedeEuro = document.getElementById("val-rede-euro");
 
   cardRede.classList.remove("consumir", "injetar");
+
   if (atual.rede_w >= 0) {
     tituloRede.textContent = "A Consumir da Rede";
     valRede.textContent = `${Math.round(atual.rede_w)} W`;
+    const custoHora = (atual.rede_w / 1000) * PRECO_KWH;
+    valRedeEuro.textContent = `${custoHora.toFixed(3).replace(".", ",")} €/h`;
     cardRede.classList.add("consumir");
   } else {
     tituloRede.textContent = "A Injetar na Rede";
     valRede.textContent = `${Math.abs(Math.round(atual.rede_w))} W`;
+    valRedeEuro.textContent = "0,000 €/h";
     cardRede.classList.add("injetar");
   }
 
@@ -89,20 +95,23 @@ function atualizarGrafico(historico) {
           borderColor: "#eab308",
           backgroundColor: "rgba(234, 179, 8, 0.1)",
           fill: true,
-          tension: 0.3
+          tension: 0.3,
+          pointRadius: 2
         },
         {
           label: "Consumo Casa (W)",
           data: casa,
           borderColor: "#3b82f6",
-          tension: 0.3
+          tension: 0.3,
+          pointRadius: 2
         },
         {
           label: "Rede (W)",
           data: rede,
           borderColor: "#94a3b8",
           borderDash: [5, 5],
-          tension: 0.3
+          tension: 0.3,
+          pointRadius: 2
         }
       ]
     },
@@ -111,7 +120,7 @@ function atualizarGrafico(historico) {
       maintainAspectRatio: false,
       scales: {
         x: {
-          ticks: { color: "#94a3b8" },
+          ticks: { color: "#94a3b8", maxRotation: 45, autoSkip: true },
           grid: { color: "rgba(255,255,255,0.05)" }
         },
         y: {
@@ -120,14 +129,13 @@ function atualizarGrafico(historico) {
         }
       },
       plugins: {
-        legend: { labels: { color: "#f8fafc" } }
+        legend: { labels: { color: "#f8fafc", boxWidth: 12 } }
       }
     }
   });
 }
 
 function atualizarGraficoNetMetering(historico) {
-  // Agrupar leituras em blocos fixos de 15 minutos (:00, :15, :30, :45)
   const blocos = {};
 
   historico.forEach(d => {
@@ -136,23 +144,29 @@ function atualizarGraficoNetMetering(historico) {
     data.setMinutes(minutosBloco, 0, 0);
 
     const chave = data.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
-    if (!blocos[chave]) {
-      blocos[chave] = [];
-    }
+    if (!blocos[chave]) blocos[chave] = [];
     blocos[chave].push(d.rede_w);
   });
 
   const labels = Object.keys(blocos);
-  // Calcular a média da potência da rede em cada bloco de 15 minutos
   const saldos = labels.map(chave => {
     const valores = blocos[chave];
     const soma = valores.reduce((acc, val) => acc + val, 0);
     return Math.round(soma / valores.length);
   });
 
-  // Vermelho se saldo > 0 (consumo líquido), Verde se saldo <= 0 (injeção líquida)
-  const cores = saldos.map(v => (v > 0 ? "rgba(239, 68, 68, 0.8)" : "rgba(34, 197, 94, 0.8)"));
+  // Calcular custo real em euros no período visível (apenas blocos com consumo líquido > 0)
+  let custoTotalEuros = 0;
+  saldos.forEach(w => {
+    if (w > 0) {
+      custoTotalEuros += (w / 1000) * 0.25 * PRECO_KWH;
+    }
+  });
 
+  document.getElementById("val-custo-total").textContent = `${custoTotalEuros.toFixed(3).replace(".", ",")} €`;
+  document.getElementById("val-custo-info").textContent = `Últimos ${labels.length} blocos (15 min)`;
+
+  const cores = saldos.map(v => (v > 0 ? "rgba(239, 68, 68, 0.8)" : "rgba(34, 197, 94, 0.8)"));
   const ctx = document.getElementById("netMeteringChart").getContext("2d");
 
   if (netMeteringChartInstance) {
@@ -190,14 +204,16 @@ function atualizarGraficoNetMetering(historico) {
         }
       },
       plugins: {
-        legend: { labels: { color: "#f8fafc" } },
+        legend: { labels: { color: "#f8fafc", boxWidth: 12 } },
         tooltip: {
           callbacks: {
             label: ctx => {
               const val = ctx.raw;
-              return val >= 0
-                ? `Consumo Líquido: ${val} W`
-                : `Injeção Líquida: ${Math.abs(val)} W`;
+              if (val >= 0) {
+                const euros = ((val / 1000) * 0.25 * PRECO_KWH).toFixed(4).replace(".", ",");
+                return `Consumo Líquido: ${val} W (${euros} €)`;
+              }
+              return `Injeção Líquida: ${Math.abs(val)} W (0,0000 €)`;
             }
           }
         }
