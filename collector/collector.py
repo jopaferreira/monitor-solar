@@ -1,6 +1,4 @@
 import os
-import time
-import hashlib
 import requests
 from pathlib import Path
 from dotenv import load_dotenv
@@ -10,61 +8,64 @@ load_dotenv(dotenv_path=env_path, override=True)
 
 SHELLY_SERVER = os.getenv("SHELLY_SERVER")
 SHELLY_AUTH_KEY = os.getenv("SHELLY_AUTH_KEY")
-SHELLY_DEVICE_ID = os.getenv("SHELLY_DEVICE_ID")
+SHELLY_DEVICE_ID = os.getenv("SHELLY_DEVICE_ID")        # Shelly EM (Rede)
+SHELLY_PM_DEVICE_ID = os.getenv("SHELLY_PM_DEVICE_ID")  # Shelly PM (Produção Solar)
 
-FOX_API_KEY = os.getenv("FOX_API_KEY")
-FOX_SN = os.getenv("FOX_SN")
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
 
-def ler_shelly_cloud():
-    """Lê a potência da rede através da Shelly Cloud API."""
+def ler_shelly_em_cloud():
+    """Lê a potência da rede no Shelly EM através da Shelly Cloud API."""
     try:
         url = f"{SHELLY_SERVER}/device/status"
         payload = {"id": SHELLY_DEVICE_ID, "auth_key": SHELLY_AUTH_KEY}
         res = requests.post(url, data=payload, timeout=10)
         res.raise_for_status()
         dados = res.json()
+
         if dados.get("isok"):
             return float(dados["data"]["device_status"]["emeters"][0]["power"])
-        print(f"[Erro Shelly Cloud] {dados}")
+
+        print(f"[Erro Shelly EM Cloud] {dados}")
         return None
     except Exception as e:
-        print(f"[Erro Shelly Cloud] {e}")
+        print(f"[Erro Shelly EM Cloud] {e}")
         return None
 
 
-def ler_foxess_cloud():
-    """Lê a produção solar atual através da FoxESS OpenAPI."""
+def ler_shelly_pm_cloud():
+    """Lê a produção solar num Shelly PM (Gen1, Plus ou Mini) via Shelly Cloud API."""
     try:
-        path = "/op/v0/device/real/query"
-        url = f"https://www.foxesscloud.com{path}"
-        timestamp = str(int(time.time() * 1000))
-
-        assinatura_str = f"{path}\\r\\n{FOX_API_KEY}\\r\\n{timestamp}"
-        assinatura = hashlib.md5(assinatura_str.encode("utf-8")).hexdigest()
-
-        headers = {
-            "token": FOX_API_KEY,
-            "timestamp": timestamp,
-            "signature": assinatura,
-            "lang": "en",
-            "Content-Type": "application/json",
-        }
-        payload = {"sn": FOX_SN, "variables": ["pvPower"]}
-
-        res = requests.post(url, json=payload, headers=headers, timeout=10)
+        url = f"{SHELLY_SERVER}/device/status"
+        payload = {"id": SHELLY_PM_DEVICE_ID, "auth_key": SHELLY_AUTH_KEY}
+        res = requests.post(url, data=payload, timeout=10)
         res.raise_for_status()
         dados = res.json()
 
-        if dados.get("errno") == 0:
-            for v in dados["result"][0]["datas"]:
-                if v["variable"] == "pvPower":
-                    return float(v["value"]) * 1000.0
-        return 0.0
+        if dados.get("isok"):
+            status = dados["data"]["device_status"]
+
+            # Gen3 / Shelly PM Mini
+            if "pm1:0" in status:
+                return max(0.0, float(status["pm1:0"]["apower"]))
+            # Gen2 / Shelly Plus 1PM
+            if "switch:0" in status:
+                return max(0.0, float(status["switch:0"]["apower"]))
+            # Gen1 / Shelly 1PM
+            if "meters" in status:
+                return max(0.0, float(status["meters"][0]["power"]))
+            # Caso seja outro Shelly EM
+            if "emeters" in status:
+                return max(0.0, float(status["emeters"][0]["power"]))
+
+            print(f"[Erro Shelly PM] Formato desconhecido: {list(status.keys())}")
+            return None
+
+        print(f"[Erro Shelly PM Cloud] {dados}")
+        return None
     except Exception as e:
-        print(f"[Erro FoxESS] {e}")
+        print(f"[Erro Shelly PM Cloud] {e}")
         return None
 
 
@@ -87,9 +88,10 @@ def enviar_supabase(producao, rede, casa):
     else:
         print(f"[Erro Supabase] {res.status_code}: {res.text}")
 
+
 if __name__ == "__main__":
-    p_rede = ler_shelly_cloud()
-    p_solar = ler_foxess_cloud()
+    p_rede = ler_shelly_em_cloud()
+    p_solar = ler_shelly_pm_cloud()
 
     if p_rede is not None and p_solar is not None:
         p_casa = max(0.0, p_solar + p_rede)

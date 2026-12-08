@@ -25,8 +25,7 @@ jobs:
           SHELLY_SERVER: ${{ secrets.SHELLY_SERVER }}
           SHELLY_AUTH_KEY: ${{ secrets.SHELLY_AUTH_KEY }}
           SHELLY_DEVICE_ID: ${{ secrets.SHELLY_DEVICE_ID }}
-          FOX_API_KEY: ${{ secrets.FOX_API_KEY }}
-          FOX_SN: ${{ secrets.FOX_SN }}
+          SHELLY_PM_DEVICE_ID: ${{ secrets.SHELLY_PM_DEVICE_ID }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: python collector/collector.py
