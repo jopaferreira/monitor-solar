@@ -79,3 +79,19 @@ header {
   height: 400px;
   position: relative;
 }
+
+.chart-container {
+  background: var(--card-bg);
+  padding: 20px;
+  border-radius: 12px;
+  height: 400px;
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.chart-title {
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-bottom: 12px;
+  font-weight: 500;
+}

@@ -3,6 +3,8 @@ const SUPABASE_KEY = "sb_publishable_CVN_7haq9RKa3eOqhQ5UyQ_SpzqwPD-";
 
 let chartInstance = null;
 
+let netMeteringChartInstance = null;
+
 async function carregarDados() {
   const url = `${SUPABASE_URL}/rest/v1/leituras_energia?select=*&order=created_at.desc&limit=60`;
 
@@ -27,6 +29,7 @@ async function carregarDados() {
 
     const historico = dados.reverse();
     atualizarGrafico(historico);
+    atualizarGraficoNetMetering(historico);
   } catch (err) {
     console.error("Erro ao carregar dados:", err);
     document.getElementById("ultima-atualizacao").textContent = "Erro ao ligar à base de dados";
@@ -118,6 +121,86 @@ function atualizarGrafico(historico) {
       },
       plugins: {
         legend: { labels: { color: "#f8fafc" } }
+      }
+    }
+  });
+}
+
+function atualizarGraficoNetMetering(historico) {
+  // Agrupar leituras em blocos fixos de 15 minutos (:00, :15, :30, :45)
+  const blocos = {};
+
+  historico.forEach(d => {
+    const data = new Date(d.created_at);
+    const minutosBloco = Math.floor(data.getMinutes() / 15) * 15;
+    data.setMinutes(minutosBloco, 0, 0);
+
+    const chave = data.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
+    if (!blocos[chave]) {
+      blocos[chave] = [];
+    }
+    blocos[chave].push(d.rede_w);
+  });
+
+  const labels = Object.keys(blocos);
+  // Calcular a média da potência da rede em cada bloco de 15 minutos
+  const saldos = labels.map(chave => {
+    const valores = blocos[chave];
+    const soma = valores.reduce((acc, val) => acc + val, 0);
+    return Math.round(soma / valores.length);
+  });
+
+  // Vermelho se saldo > 0 (consumo líquido), Verde se saldo <= 0 (injeção líquida)
+  const cores = saldos.map(v => (v > 0 ? "rgba(239, 68, 68, 0.8)" : "rgba(34, 197, 94, 0.8)"));
+
+  const ctx = document.getElementById("netMeteringChart").getContext("2d");
+
+  if (netMeteringChartInstance) {
+    netMeteringChartInstance.data.labels = labels;
+    netMeteringChartInstance.data.datasets[0].data = saldos;
+    netMeteringChartInstance.data.datasets[0].backgroundColor = cores;
+    netMeteringChartInstance.update();
+    return;
+  }
+
+  netMeteringChartInstance = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: "Saldo Líquido 15 min (W)",
+          data: saldos,
+          backgroundColor: cores,
+          borderRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: {
+          ticks: { color: "#94a3b8" },
+          grid: { color: "rgba(255,255,255,0.05)" }
+        },
+        y: {
+          ticks: { color: "#94a3b8" },
+          grid: { color: "rgba(255,255,255,0.05)" }
+        }
+      },
+      plugins: {
+        legend: { labels: { color: "#f8fafc" } },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const val = ctx.raw;
+              return val >= 0
+                ? `Consumo Líquido: ${val} W`
+                : `Injeção Líquida: ${Math.abs(val)} W`;
+            }
+          }
+        }
       }
     }
   });
