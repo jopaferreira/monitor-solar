@@ -87,7 +87,6 @@ def enviar_supabase(producao, rede, casa):
     else:
         print(f"[Erro Supabase] {res.status_code}: {res.text}")
 
-
 if __name__ == "__main__":
     p_rede = ler_shelly_cloud()
     p_solar = ler_foxess_cloud()
