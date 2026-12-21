@@ -219,19 +219,29 @@ async function carregarCustosPeriodo() {
   const seteDiasAtras = new Date(agora.getTime() - 7 * 24 * 60 * 60 * 1000);
   const dataInicio = seteDiasAtras < inicioMes ? seteDiasAtras : inicioMes;
 
-  const url = `${SUPABASE_URL}/rest/v1/leituras_energia?select=created_at,producao_w,consumo_casa_w,rede_w&created_at=gte.${dataInicio.toISOString()}&order=created_at.asc&limit=10000`;
-
   try {
-    const res = await fetch(url, {
-      cache: "no-store",
-      headers: {
-        "apikey": SUPABASE_KEY,
-        "Authorization": `Bearer ${SUPABASE_KEY}`
-      }
-    });
+    let registos = [];
+    let offset = 0;
+    const tamanhoPagina = 1000;
 
-    if (!res.ok) return;
-    const registos = await res.json();
+    // Paginação automática para ultrapassar o limite de 1000 linhas do Supabase
+    while (true) {
+      const url = `${SUPABASE_URL}/rest/v1/leituras_energia?select=created_at,producao_w,consumo_casa_w,rede_w&created_at=gte.${dataInicio.toISOString()}&order=created_at.desc&limit=${tamanhoPagina}&offset=${offset}`;
+      const res = await fetch(url, {
+        cache: "no-store",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`
+        }
+      });
+
+      if (!res.ok) break;
+      const lote = await res.json();
+      registos = registos.concat(lote);
+
+      if (lote.length < tamanhoPagina) break;
+      offset += tamanhoPagina;
+    }
 
     const inicioHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
 
@@ -246,6 +256,7 @@ async function carregarCustosPeriodo() {
     console.error("Erro ao calcular custos e acumulados:", err);
   }
 }
+
 
 function atualizarMetricasPeriodo(registos, sufixo) {
   const m = calcularMetricasNetMetering(registos);
