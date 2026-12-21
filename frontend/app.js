@@ -63,8 +63,18 @@ function atualizarCartoes(atual) {
     cardRede.classList.add("injetar");
   }
 
-  const dataHora = new Date(atual.created_at).toLocaleTimeString("pt-PT");
+  const rawDate = atual.created_at.endsWith("Z") || atual.created_at.includes("+")
+    ? atual.created_at
+    : `${atual.created_at}Z`;
+
+  const dataHora = new Date(rawDate).toLocaleTimeString("pt-PT", {
+    timeZone: "Europe/Lisbon",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  });
   document.getElementById("ultima-atualizacao").textContent = `Atualizado às ${dataHora}`;
+
 }
 
 function atualizarGrafico(historico) {
